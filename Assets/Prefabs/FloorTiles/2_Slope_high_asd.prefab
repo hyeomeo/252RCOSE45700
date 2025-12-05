@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1623099726053768518}
   m_Layer: 0
   m_Name: 2_Slope_high_asd
-  m_TagString: Untagged
+  m_TagString: Ground
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

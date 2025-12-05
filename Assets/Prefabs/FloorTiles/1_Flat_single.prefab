@@ -180,7 +180,7 @@ GameObject:
   - component: {fileID: 7429716179568154534}
   m_Layer: 0
   m_Name: 1_Flat_single
-  m_TagString: Untagged
+  m_TagString: Ground
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
