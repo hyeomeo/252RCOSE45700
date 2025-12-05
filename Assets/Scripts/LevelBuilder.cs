@@ -5,6 +5,20 @@ using UnityEngine;
 public class LevelBuilder : MonoBehaviour
 {
     [SerializeField] private Tile[] tiles;
+    [SerializeField] private float scrollSpeed;
+
+
+    public Transform lastTilePosition;
+    private int lastHorizontalOffset;
+    private int lastVerticalOffset;
+
+
+    public int maxHoleCount;
+
+    private void Start()
+    {
+        InitializeLevel();
+    }
 
     private Tile GetTile(TileType type)
     {
@@ -29,6 +43,26 @@ public class LevelBuilder : MonoBehaviour
             default:
                 return tiles[0];
         }
+    }
+
+    private void InitializeLevel()
+    {
+        for (int i = 0; i < 15; i++)
+        {
+            GenerateLevel(TileType.Flat_default);
+        }
+    }
+
+    private void GenerateLevel(TileType tileType)
+    {
+        Tile tile = GetTile(tileType);
+
+        Transform newTile = Instantiate(tile.tilePrefab).transform;
+        newTile.position = new Vector3(lastTilePosition.position.x + lastHorizontalOffset, lastTilePosition.position.y + lastVerticalOffset, 0);
+
+        lastTilePosition = newTile;
+        lastHorizontalOffset = tile.width;
+        lastVerticalOffset = tile.height;
     }
 
 }
