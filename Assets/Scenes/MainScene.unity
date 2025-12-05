@@ -1143,9 +1143,12 @@ MonoBehaviour:
   - tilePrefab: {fileID: 779384032323998333, guid: 4e46bf23d72049644bb61593e19149c6, type: 3}
     height: 1
     width: -1
-  scrollSpeed: 0
+  tr_level: {fileID: 2075990168}
+  scrollSpeed: 10
+  maxHoleCount: 6
+  spawnDistance: 60
+  poolSize: 100
   lastTilePosition: {fileID: 595809334}
-  maxHoleCount: 0
 --- !u!4 &888669821
 Transform:
   m_ObjectHideFlags: 0
@@ -2224,7 +2227,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 2075990168}
     m_Modifications:
     - target: {fileID: 6254597532825454868, guid: e4119effb6b3b0b40858247ec3b407c7, type: 3}
       propertyPath: m_Name
@@ -2248,15 +2251,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7496522421701035671, guid: e4119effb6b3b0b40858247ec3b407c7, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7496522421701035671, guid: e4119effb6b3b0b40858247ec3b407c7, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7496522421701035671, guid: e4119effb6b3b0b40858247ec3b407c7, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 7496522421701035671, guid: e4119effb6b3b0b40858247ec3b407c7, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -3424,7 +3427,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 595809334}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2079873777
@@ -3459,8 +3463,8 @@ MonoBehaviour:
   background_1: {fileID: 1510575111}
   background_2: {fileID: 1703798762}
   scrollOffset: 47.9
-  scrollSpeed: 10
-  hasStarted: 0
+  scrollSpeed: 7
+  hasStarted: 1
 --- !u!4 &2079873779
 Transform:
   m_ObjectHideFlags: 0
@@ -4025,7 +4029,6 @@ SceneRoots:
   - {fileID: 519420032}
   - {fileID: 1080033211}
   - {fileID: 2079873779}
-  - {fileID: 2075990168}
   - {fileID: 572678516}
   - {fileID: 888669821}
-  - {fileID: 1627966755}
+  - {fileID: 2075990168}
