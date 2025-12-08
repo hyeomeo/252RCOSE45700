@@ -13,38 +13,31 @@ public class LevelBuilder : MonoBehaviour
     [Header("타일 생성 관련")]
     [SerializeField] private float scrollSpeed;
     [SerializeField] private int poolSize = 100; // 최대 타일 개수
+    [SerializeField] private float generateInterval = 10;
+    private float generateTimer = 0;
 
-    // 다음 타일을 배치할 커서 위치 (월드 좌표)
-    private Vector2 nextPos;
+    private int lastHorizontalOffset;
+    private int lastVerticalOffset;
 
     private Queue<Transform> tileQueue = new Queue<Transform>();
 
     private int count = 0;
-    private int lastGeneratedCount = 0;
 
     private void Start()
     {
         InitializeLevel();
-        GeneratePattern_FlatUpDown(40);
-        SavePatternGenerated();
+        GeneratePattern_FlatUpDown(50);
     }
 
     private void Update()
     {
         tr_level.Translate(Vector3.left * scrollSpeed * Time.deltaTime);
 
-        // 공간 기준 스폰: 기준 트랜스폼 오른쪽으로 horizon을 채울 때까지 생성
-        const int spawnAhead = 60; // 타일 단위로 미리 채울 거리
-        while (nextPos.x - tr_level.position.x < spawnAhead)
+        generateTimer += Time.deltaTime;
+        if (generateTimer > generateInterval)
         {
+            generateTimer = 0;
             GeneratePattern_FlatUpDown(30);
-        }
-
-        // 너무 뒤에 있는 타일 제거하여 메모리 유지
-        const int despawnBehind = 30; // 기준 트랜스폼 왼쪽으로 남길 거리
-        while (tileQueue.Count > 0 && tileQueue.Peek().position.x < tr_level.position.x - despawnBehind)
-        {
-            Destroy(tileQueue.Dequeue().gameObject);
         }
     }
 
@@ -78,35 +71,35 @@ public class LevelBuilder : MonoBehaviour
         Tile tile = GetTile(tileType);
 
         Transform newTile = Instantiate(tile.tilePrefab, tr_level.transform).transform;
-        // 커서 위치에 타일 배치
-        newTile.position = new Vector3(nextPos.x, nextPos.y, 0);
+        newTile.position = new Vector3(lastTilePosition.position.x + lastHorizontalOffset, lastTilePosition.position.y + lastVerticalOffset, 0);
 
         count++;
         tileQueue.Enqueue(newTile);
         lastTilePosition = newTile;
-        // 다음 커서로 이동 (타일의 폭/높이만큼)
-        nextPos.x += tile.width;
-        nextPos.y += tile.height;
+        lastHorizontalOffset = tile.width;
+        lastVerticalOffset = tile.height;
+
+        // 오래된 타일 제거
+        if (tileQueue.Count > poolSize)
+        {
+            Destroy(tileQueue.Dequeue().gameObject);
+        }
 
         return tile;
     }
 
     private void CreateHole(int size)
     {
-        // 타일 없이 커서를 앞으로 이동
-        nextPos.x += size;
+        lastHorizontalOffset += size;
         count += size;
     }
 
     private void InitializeLevel()
     {
-        // 초기 커서를 현재 마지막 타일 기준으로 설정
-        nextPos = lastTilePosition.position;
         for (int i = 0; i < 15; i++)
         {
             CreateTile(TileType.Flat_default);
         }
-        SavePatternGenerated();
     }
 
     // private void GenerateRandomPattern()
@@ -130,7 +123,7 @@ public class LevelBuilder : MonoBehaviour
     private void GeneratePattern_FlatUpDown(int targetLength)
     {
         int length = Mathf.RoundToInt(targetLength * Random.Range(0.8f, 1.2f));
-        float initialHeight = nextPos.y; // 커서 기준 높이
+        float initialHeight = lastTilePosition.position.y + lastVerticalOffset;
         float currentHeight = initialHeight;
         int currentLength = 0;
 
@@ -209,8 +202,6 @@ public class LevelBuilder : MonoBehaviour
                 currentHeight += ascendTile.height;
             }
         }
-        // 패턴 생성 완료 후 기준 업데이트
-        SavePatternGenerated();
     }
 
     private void GeneratePattern_ShortAndHoleInRow(int targetLength)
@@ -221,11 +212,6 @@ public class LevelBuilder : MonoBehaviour
     private void GeneratePattern_UpAndDown(int targetLength)
     {
 
-    }
-
-    private void SavePatternGenerated()
-    {
-        lastGeneratedCount = count;
     }
 }
 

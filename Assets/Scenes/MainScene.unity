@@ -1144,11 +1144,11 @@ MonoBehaviour:
     height: -1
     width: 1
   tr_level: {fileID: 2075990168}
-  scrollSpeed: 10
-  maxHoleCount: 5
-  spawnDistance: 100
-  poolSize: 100
   lastTilePosition: {fileID: 595809334}
+  scrollSpeed: 10
+  poolSize: 150
+  generateInterval: 3
+  generateTimer: 0
 --- !u!4 &888669821
 Transform:
   m_ObjectHideFlags: 0
@@ -1317,7 +1317,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDrag: 0
   m_AngularDrag: 0.05
-  m_GravityScale: 3
+  m_GravityScale: 4
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
