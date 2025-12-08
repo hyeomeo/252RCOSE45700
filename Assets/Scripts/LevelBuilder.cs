@@ -18,6 +18,13 @@ public class LevelBuilder : MonoBehaviour
     [SerializeField] private float generateInterval = 10;
     private float generateTimer = 0;
 
+    [Header("장애물 관련")]
+    [SerializeField] private GameObject obstacle_box;
+    [SerializeField] private RockFall[] obstacle_rockfalls;
+    private float rockfallTimer = 0;
+    private float nextRockFall;
+
+
     [Header("UI")]
     [SerializeField] private TextMeshProUGUI text_score;
 
@@ -31,6 +38,7 @@ public class LevelBuilder : MonoBehaviour
     private void Start()
     {
         initialYPos = lastTilePosition.position.y;
+        SetRandomRockFallInterval();
 
         InitializeLevel();
         GeneratePattern_FlatUpDown(50);
@@ -52,6 +60,25 @@ public class LevelBuilder : MonoBehaviour
             generateTimer = 0;
             GenerateRandomPattern();
         }
+
+        // 일정 시간마다 반복하여 장애물 바위 떨어지기
+        rockfallTimer += Time.deltaTime;
+        if (rockfallTimer >= nextRockFall)
+        {
+            rockfallTimer = 0;
+
+            for (int i = 0; i < obstacle_rockfalls.Length; i++)
+            {
+                if (!obstacle_rockfalls[i].isFalling)
+                {
+                    obstacle_rockfalls[i].Fall();
+                    break;
+                }
+            }
+
+            SetRandomRockFallInterval();
+        }
+
     }
 
     #region Generate Tile Pattern
@@ -273,6 +300,15 @@ public class LevelBuilder : MonoBehaviour
         lastHorizontalOffset = tile.width;
         lastVerticalOffset = tile.height;
 
+        // flat 타일일 경우 5% 확률로 랜덤하게 박스 장애물 생성
+        if (tileType == TileType.Flat_default)
+        {
+            if (Random.Range(0f, 1f) < 0.05f)
+            {
+                GenerateObstacleBox(newTile);
+            }
+        }
+
         // 오래된 타일 제거
         if (tileQueue.Count > poolSize)
         {
@@ -292,6 +328,20 @@ public class LevelBuilder : MonoBehaviour
     {
         lastTilePosition.position = new Vector3(lastTilePosition.position.x, initialYPos, lastTilePosition.position.z);
     }
+    #endregion
+
+    #region Obstacle
+
+    private void GenerateObstacleBox(Transform tile)
+    {
+        Instantiate(obstacle_box, tile.transform).transform.position = new Vector3(tile.position.x, tile.position.y + 0.7f, tile.position.z - 0.01f);
+    }
+
+    private void SetRandomRockFallInterval()
+    {
+        nextRockFall = Random.Range(1, 20);
+    }
+
     #endregion
 }
 
