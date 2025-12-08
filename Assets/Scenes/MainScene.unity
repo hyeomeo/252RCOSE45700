@@ -1145,8 +1145,8 @@ MonoBehaviour:
     width: -1
   tr_level: {fileID: 2075990168}
   scrollSpeed: 10
-  maxHoleCount: 6
-  spawnDistance: 60
+  maxHoleCount: 5
+  spawnDistance: 100
   poolSize: 100
   lastTilePosition: {fileID: 595809334}
 --- !u!4 &888669821
@@ -1249,7 +1249,7 @@ Transform:
   m_GameObject: {fileID: 1080033209}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -12.1, y: -2.6066508, z: 0}
+  m_LocalPosition: {x: -7.79, y: 1.07, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1328,7 +1328,7 @@ Rigidbody2D:
   m_Interpolate: 0
   m_SleepingMode: 1
   m_CollisionDetection: 0
-  m_Constraints: 0
+  m_Constraints: 4
 --- !u!114 &1080033214
 MonoBehaviour:
   m_ObjectHideFlags: 0
