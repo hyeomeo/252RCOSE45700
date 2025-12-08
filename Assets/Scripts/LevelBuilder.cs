@@ -22,6 +22,7 @@ public class LevelBuilder : MonoBehaviour
     [SerializeField] private TextMeshProUGUI text_score;
 
     private int count = 0;
+    private float initialYPos;
     private int lastHorizontalOffset;
     private int lastVerticalOffset;
 
@@ -29,17 +30,22 @@ public class LevelBuilder : MonoBehaviour
 
     private void Start()
     {
+        initialYPos = lastTilePosition.position.y;
+
         InitializeLevel();
         GeneratePattern_FlatUpDown(50);
     }
 
     private void Update()
     {
+        // 맵 타일 스크롤
         tr_level.Translate(Vector3.left * scrollSpeed * Time.deltaTime);
 
+        // 이동 거리에 따라 점수 업데이트
         score = (int)(tr_level.position.x * -1);
         text_score.text = $"Score : {score}";
 
+        // 일정 시간마다 반복하여 맵 생성
         generateTimer += Time.deltaTime;
         if (generateTimer > generateInterval)
         {
@@ -47,6 +53,187 @@ public class LevelBuilder : MonoBehaviour
             GenerateRandomPattern();
         }
     }
+
+    #region Generate Tile Pattern
+
+    private void InitializeLevel()
+    {
+        for (int i = 0; i < 15; i++)
+        {
+            CreateTile(TileType.Flat_default);
+        }
+    }
+
+    private void GenerateRandomPattern()
+    {
+        int seed = Random.Range(0, 2);
+
+        switch (seed)
+        {
+            case 0:
+                GeneratePattern_FlatUpDown(30);
+                break;
+            case 1:
+                GeneratePattern_ShortAndHoleInRow(30);
+                break;
+        }
+    }
+
+    private void GeneratePattern_FlatUpDown(int targetLength)
+    {
+        ResetTileHeight();
+
+        int length = Mathf.RoundToInt(targetLength * Random.Range(0.8f, 1.2f));
+        float initialHeight = lastTilePosition.position.y + lastVerticalOffset;
+        float currentHeight = initialHeight;
+        int currentLength = 0;
+
+        // 시작 평지 2개 생성
+        for (int i = 0; i < 2; i++)
+        {
+            Tile flatTile = CreateTile(TileType.Flat_default);
+            currentLength += flatTile.width;
+        }
+
+        // 오르락내리락 구간 생성
+        while (currentLength < length)
+        {
+            // Slope 타일 생성 가능한 경우
+            List<TileType> availableSlopes = new List<TileType>();
+
+            // 높이 제약 확인하여 생성 가능한 slope 타일 선택
+            if (currentHeight - initialHeight < 5)
+            {
+                availableSlopes.Add(TileType.Slope_low_ascend);
+                availableSlopes.Add(TileType.Slope_single_ascend);
+            }
+            if (currentHeight - initialHeight > -3)
+            {
+                availableSlopes.Add(TileType.Slope_low_descend);
+                availableSlopes.Add(TileType.Slope_single_descend);
+            }
+
+            // 랜덤으로 slope 타일 선택하여 생성
+            if (availableSlopes.Count > 0)
+            {
+                TileType selectedSlope = availableSlopes[Random.Range(0, availableSlopes.Count)];
+                Tile slopeTile = CreateTile(selectedSlope);
+                currentHeight += slopeTile.height;
+                currentLength += slopeTile.width;
+
+                // Slope 사이에 Flat_default 2~4개 생성
+                int flatCount = Random.Range(2, 5);
+                for (int i = 0; i < flatCount; i++)
+                {
+                    // 20% 확률로 구멍 생성
+                    if (Random.value < 0.15f)
+                    {
+                        int holeSize = Random.Range(4, 8);
+                        CreateHole(holeSize);
+                        currentLength += holeSize;
+                    }
+                    else
+                    {
+                        Tile flatTile = CreateTile(TileType.Flat_default);
+                        currentLength += flatTile.width;
+                    }
+                }
+            }
+            else
+            {
+                // 생성 가능한 slope가 없으면 평지만 생성
+                Tile flatTile = CreateTile(TileType.Flat_default);
+                currentLength += flatTile.width;
+            }
+        }
+
+        // 최종 높이를 초기 높이와 맞춤
+        while (Mathf.Abs(currentHeight - initialHeight) > 0.01f)
+        {
+            if (currentHeight > initialHeight)
+            {
+                // 높이를 낮춤
+                Tile descendTile = CreateTile(TileType.Slope_single_descend);
+                currentHeight += descendTile.height;
+            }
+            else if (currentHeight < initialHeight)
+            {
+                // 높이를 올림
+                Tile ascendTile = CreateTile(TileType.Slope_single_ascend);
+                currentHeight += ascendTile.height;
+            }
+        }
+    }
+
+    private void GeneratePattern_ShortAndHoleInRow(int targetLength)
+    {
+        ResetTileHeight();
+
+        int length = Mathf.RoundToInt(targetLength * Random.Range(0.8f, 1.2f));
+
+        float initialHeight = lastTilePosition.position.y + lastVerticalOffset;
+        float currentHeight = initialHeight;
+        int currentLength = 0;
+
+        bool usedFlatSingle = false;
+
+        while (currentLength < length)
+        {
+            // 1) Flat_default를 4~7개 연속 생성
+            int flatRun = Random.Range(4, 8);
+            for (int i = 0; i < flatRun && currentLength < length; i++)
+            {
+                Tile flat = CreateTile(TileType.Flat_default);
+                currentLength += flat.width;
+                currentHeight += flat.height;
+            }
+
+            if (currentLength >= length) break;
+
+            // 2) 반드시 구멍 생성 (폭 4~8)
+            int holeSize = Random.Range(4, 9);
+            CreateHole(holeSize);
+            currentLength += holeSize;
+
+            if (currentLength >= length) break;
+
+            // 3) 구멍 이후 높이를 -1~+1로 랜덤 조정 (Flat만 사용하므로 수직 커서를 직접 조정)
+            int delta = Random.Range(-1, 2); // -1, 0, +1
+            lastVerticalOffset += delta;
+            currentHeight += delta;
+
+            // 4) Flat_single은 랜덤하게 단 한 번만 등장, 앞뒤 구멍 폭 3 고정, 높이 +2가 되도록
+            if (!usedFlatSingle && Random.value < 0.3f)
+            {
+                Tile single = CreateTile(TileType.Flat_single);
+                currentLength += single.width;
+                currentHeight += single.height;
+
+
+                // 뒤쪽 구멍 생성
+                holeSize = Random.Range(2, 6);
+                CreateHole(holeSize);
+                currentLength += holeSize;
+
+                usedFlatSingle = true;
+            }
+        }
+
+        // 5) 패턴 종료 시 시작 높이로 복귀
+        while (Mathf.Abs(currentHeight - initialHeight) > 0.01f)
+        {
+            int sign = currentHeight > initialHeight ? -1 : 1;
+            lastVerticalOffset += sign;
+            currentHeight += sign;
+            Tile flat = CreateTile(TileType.Flat_default);
+            currentLength += flat.width;
+            if (currentLength >= length) break;
+        }
+    }
+
+    #endregion
+
+    #region Tile&Util
 
     private Tile GetTile(TileType type)
     {
@@ -101,195 +288,11 @@ public class LevelBuilder : MonoBehaviour
         count += size;
     }
 
-    private void InitializeLevel()
+    private void ResetTileHeight()
     {
-        for (int i = 0; i < 15; i++)
-        {
-            CreateTile(TileType.Flat_default);
-        }
+        lastTilePosition.position = new Vector3(lastTilePosition.position.x, initialYPos, lastTilePosition.position.z);
     }
-
-    private void GenerateRandomPattern()
-    {
-        int seed = Random.Range(0, 2);
-
-        switch (seed)
-        {
-            case 0:
-                GeneratePattern_FlatUpDown(30);
-                break;
-            case 1:
-                GeneratePattern_ShortAndHoleInRow(30);
-                break;
-                // case 2:
-                //     GeneratePattern_UpAndDown();
-                //     break;
-        }
-    }
-
-    private void GeneratePattern_FlatUpDown(int targetLength)
-    {
-        int length = Mathf.RoundToInt(targetLength * Random.Range(0.8f, 1.2f));
-        float initialHeight = lastTilePosition.position.y + lastVerticalOffset;
-        float currentHeight = initialHeight;
-        int currentLength = 0;
-
-        // 시작 평지 2개 생성
-        for (int i = 0; i < 2; i++)
-        {
-            Tile flatTile = CreateTile(TileType.Flat_default);
-            currentLength += flatTile.width;
-        }
-
-        // 오르락내리락 구간 생성
-        while (currentLength < length)
-        {
-            // Slope 타일 생성 가능한 경우
-            List<TileType> availableSlopes = new List<TileType>();
-
-            // 높이 제약 확인하여 생성 가능한 slope 타일 선택
-            if (currentHeight - initialHeight < 5)
-            {
-                availableSlopes.Add(TileType.Slope_low_ascend);
-                availableSlopes.Add(TileType.Slope_single_ascend);
-            }
-            if (currentHeight - initialHeight > -3)
-            {
-                availableSlopes.Add(TileType.Slope_low_descend);
-                availableSlopes.Add(TileType.Slope_single_descend);
-            }
-
-            // 랜덤으로 slope 타일 선택하여 생성
-            if (availableSlopes.Count > 0)
-            {
-                TileType selectedSlope = availableSlopes[Random.Range(0, availableSlopes.Count)];
-                Tile slopeTile = CreateTile(selectedSlope);
-                currentHeight += slopeTile.height;
-                currentLength += slopeTile.width;
-
-                // Slope 사이에 Flat_default 2~4개 생성
-                int flatCount = Random.Range(2, 5);
-                for (int i = 0; i < flatCount; i++)
-                {
-                    // 15% 확률로 구멍 생성
-                    if (Random.value < 0.15f)
-                    {
-                        int holeSize = Random.Range(4, 8);
-                        CreateHole(holeSize);
-                        currentLength += holeSize;
-                    }
-                    else
-                    {
-                        Tile flatTile = CreateTile(TileType.Flat_default);
-                        currentLength += flatTile.width;
-                    }
-                }
-            }
-            else
-            {
-                // 생성 가능한 slope가 없으면 평지만 생성
-                Tile flatTile = CreateTile(TileType.Flat_default);
-                currentLength += flatTile.width;
-            }
-        }
-
-        // 최종 높이를 초기 높이와 맞춤
-        while (Mathf.Abs(currentHeight - initialHeight) > 0.01f)
-        {
-            if (currentHeight > initialHeight)
-            {
-                // 높이를 낮춤
-                Tile descendTile = CreateTile(TileType.Slope_single_descend);
-                currentHeight += descendTile.height;
-            }
-            else if (currentHeight < initialHeight)
-            {
-                // 높이를 올림
-                Tile ascendTile = CreateTile(TileType.Slope_single_ascend);
-                currentHeight += ascendTile.height;
-            }
-        }
-    }
-
-    private void GeneratePattern_ShortAndHoleInRow(int targetLength)
-    {
-        int length = Mathf.RoundToInt(targetLength * Random.Range(0.8f, 1.2f));
-
-        float initialHeight = lastTilePosition.position.y + lastVerticalOffset;
-        float currentHeight = initialHeight;
-        int currentLength = 0;
-
-        bool usedFlatSingle = false;
-        int heightDrift = 0; // 패턴 내 누적 높이 변화 추적
-
-        while (currentLength < length)
-        {
-            // 1) Flat_default를 4~8개 연속 생성
-            int flatRun = Random.Range(4, 9);
-            for (int i = 0; i < flatRun && currentLength < length; i++)
-            {
-                Tile flat = CreateTile(TileType.Flat_default);
-                currentLength += flat.width;
-                // flat_default는 보통 height=0
-                currentHeight += flat.height;
-                heightDrift += flat.height;
-            }
-
-            if (currentLength >= length) break;
-
-            // 2) 반드시 구멍 생성 (폭 3~7)
-            int holeSize = Random.Range(3, 8);
-            CreateHole(holeSize);
-            currentLength += holeSize;
-
-            if (currentLength >= length) break;
-
-            // 3) 구멍 이후 높이를 -1~+1로 랜덤 조정 (Flat만 사용하므로 수직 커서를 직접 조정)
-            int delta = Random.Range(-1, 2); // -1, 0, +1
-            lastVerticalOffset += delta;
-            currentHeight += delta;
-            heightDrift += delta;
-
-            // 4) Flat_single은 랜덤하게 단 한 번만 등장, 앞뒤 구멍 폭 3 고정, 높이 +2가 되도록
-            if (!usedFlatSingle && Random.value < 0.3f)
-            {
-                // 앞쪽 구멍 폭 3
-                CreateHole(3);
-                currentLength += 3;
-                Tile single = CreateTile(TileType.Flat_single);
-                currentLength += single.width;
-                currentHeight += single.height; // 데이터에서 height=2가 되도록 설정 필요
-                heightDrift += single.height;
-
-
-                // 뒤쪽 구멍 폭 3
-                CreateHole(3);
-                currentLength += 3;
-
-                usedFlatSingle = true;
-            }
-        }
-
-        // 5) 패턴 종료 시 시작 높이로 복귀 (누적 드리프트를 반대로 보정)
-        int safety = 0;
-        while (heightDrift != 0 && safety < 30)
-        {
-            int sign = heightDrift > 0 ? -1 : 1;
-            lastVerticalOffset += sign;
-            currentHeight += sign;
-            heightDrift += sign;
-            // 보정 중에는 한 칸의 평지로 길이도 한 칸 진행시키는 것이 자연스러움
-            Tile flat = CreateTile(TileType.Flat_default);
-            currentLength += flat.width;
-            safety++;
-            if (currentLength >= length) break;
-        }
-    }
-
-    private void GeneratePattern_UpAndDown(int targetLength)
-    {
-
-    }
+    #endregion
 }
 
 
@@ -317,5 +320,4 @@ public enum LevelPattern
 {
     FlatUpDown,
     ShortAndHoleInRow,
-    UpAndDown,
 }
