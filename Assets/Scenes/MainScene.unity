@@ -1141,8 +1141,8 @@ MonoBehaviour:
     height: 1
     width: 1
   - tilePrefab: {fileID: 779384032323998333, guid: 4e46bf23d72049644bb61593e19149c6, type: 3}
-    height: 1
-    width: -1
+    height: -1
+    width: 1
   tr_level: {fileID: 2075990168}
   scrollSpeed: 10
   maxHoleCount: 5
@@ -1317,7 +1317,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDrag: 0
   m_AngularDrag: 0.05
-  m_GravityScale: 2
+  m_GravityScale: 3
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -1341,8 +1341,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb5aed7482d0dd24a8b02f3732ff724b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  minJumpForce: 10
-  maxJumpForce: 20
+  minJumpForce: 15
+  maxJumpForce: 25
   chargeSpeed: 2
 --- !u!1 &1116448940
 GameObject:

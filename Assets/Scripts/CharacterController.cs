@@ -13,11 +13,13 @@ public class CharacterController : MonoBehaviour
     private float currentChargeTime = 0f;
     private bool isCharging = false;
     private bool isGrounded = true;
+    private float initialX;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        initialX = transform.position.x;
     }
 
     void Update()
@@ -44,6 +46,12 @@ public class CharacterController : MonoBehaviour
             isCharging = false;
             currentChargeTime = 0f;
             animator.SetTrigger("JumpTrigger");
+        }
+
+        // X 위치 고정
+        if (transform.position.x != initialX)
+        {
+            transform.position = new Vector3(initialX, transform.position.y, transform.position.z);
         }
     }
 

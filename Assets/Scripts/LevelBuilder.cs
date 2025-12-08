@@ -4,18 +4,20 @@ using UnityEngine;
 
 public class LevelBuilder : MonoBehaviour
 {
+    [Header("레퍼런스")]
     [SerializeField] private Tile[] tiles;
     [SerializeField] private Transform tr_level;
+    [SerializeField] private Transform lastTilePosition;
+
+
+    [Header("타일 생성 관련")]
     [SerializeField] private float scrollSpeed;
-    [SerializeField] private int maxHoleCount = 6;
-    [SerializeField] private int spawnDistance = 20; // 타일이 몇 칸 앞에 생성될지
     [SerializeField] private int poolSize = 50; // 최대 타일 개수
 
-    [SerializeField] private Transform lastTilePosition;
     private int lastHorizontalOffset;
     private int lastVerticalOffset;
-    private Queue<Transform> tileQueue = new Queue<Transform>();
 
+    private Queue<Transform> tileQueue = new Queue<Transform>();
 
     private int count = 0;
     private int lastGeneratedCount = 0;
@@ -23,7 +25,7 @@ public class LevelBuilder : MonoBehaviour
     private void Start()
     {
         InitializeLevel();
-        GeneratePattern_FlatUpDown(30);
+        GeneratePattern_FlatUpDown(40);
     }
 
     private void Update()
@@ -56,7 +58,7 @@ public class LevelBuilder : MonoBehaviour
         }
     }
 
-    private Tile GenerateTile(TileType tileType)
+    private Tile CreateTile(TileType tileType)
     {
         Tile tile = GetTile(tileType);
 
@@ -78,11 +80,17 @@ public class LevelBuilder : MonoBehaviour
         return tile;
     }
 
+    private void CreateHole(int size)
+    {
+        lastHorizontalOffset += size;
+        count += size;
+    }
+
     private void InitializeLevel()
     {
         for (int i = 0; i < 15; i++)
         {
-            GenerateTile(TileType.Flat_default);
+            CreateTile(TileType.Flat_default);
         }
     }
 
@@ -114,7 +122,7 @@ public class LevelBuilder : MonoBehaviour
         // 시작 평지 2개 생성
         for (int i = 0; i < 2; i++)
         {
-            Tile flatTile = GenerateTile(TileType.Flat_default);
+            Tile flatTile = CreateTile(TileType.Flat_default);
             currentLength += flatTile.width;
         }
 
@@ -140,7 +148,7 @@ public class LevelBuilder : MonoBehaviour
             if (availableSlopes.Count > 0)
             {
                 TileType selectedSlope = availableSlopes[Random.Range(0, availableSlopes.Count)];
-                Tile slopeTile = GenerateTile(selectedSlope);
+                Tile slopeTile = CreateTile(selectedSlope);
                 currentHeight += slopeTile.height;
                 currentLength += slopeTile.width;
 
@@ -148,14 +156,24 @@ public class LevelBuilder : MonoBehaviour
                 int flatCount = Random.Range(2, 5);
                 for (int i = 0; i < flatCount; i++)
                 {
-                    Tile flatTile = GenerateTile(TileType.Flat_default);
-                    currentLength += flatTile.width;
+                    // 10% 확률로 구멍 생성
+                    if (Random.value < 0.1f)
+                    {
+                        int holeSize = Random.Range(4, 9);
+                        CreateHole(holeSize);
+                        currentLength += holeSize;
+                    }
+                    else
+                    {
+                        Tile flatTile = CreateTile(TileType.Flat_default);
+                        currentLength += flatTile.width;
+                    }
                 }
             }
             else
             {
                 // 생성 가능한 slope가 없으면 평지만 생성
-                Tile flatTile = GenerateTile(TileType.Flat_default);
+                Tile flatTile = CreateTile(TileType.Flat_default);
                 currentLength += flatTile.width;
             }
         }
@@ -166,13 +184,13 @@ public class LevelBuilder : MonoBehaviour
             if (currentHeight > initialHeight)
             {
                 // 높이를 낮춤
-                Tile descendTile = GenerateTile(TileType.Slope_single_descend);
+                Tile descendTile = CreateTile(TileType.Slope_single_descend);
                 currentHeight += descendTile.height;
             }
             else if (currentHeight < initialHeight)
             {
                 // 높이를 올림
-                Tile ascendTile = GenerateTile(TileType.Slope_single_ascend);
+                Tile ascendTile = CreateTile(TileType.Slope_single_ascend);
                 currentHeight += ascendTile.height;
             }
         }
