@@ -15,6 +15,8 @@ public class CharacterController : MonoBehaviour
     private bool isGrounded = true;
     private float initialX;
 
+    public GameObject go_gameover;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -61,6 +63,11 @@ public class CharacterController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isGrounded = true;
+        }
+
+        else if (collision.gameObject.tag == "Obstacle")
+        {
+            go_gameover.SetActive(true);
         }
     }
 }

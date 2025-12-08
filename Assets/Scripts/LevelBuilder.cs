@@ -339,7 +339,7 @@ public class LevelBuilder : MonoBehaviour
 
     private void SetRandomRockFallInterval()
     {
-        nextRockFall = Random.Range(1, 20);
+        nextRockFall = Random.Range(1, 10);
     }
 
     #endregion
