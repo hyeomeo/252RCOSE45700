@@ -1,14 +1,16 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 public class LevelBuilder : MonoBehaviour
 {
+    public int score = 0;
+
     [Header("레퍼런스")]
     [SerializeField] private Tile[] tiles;
     [SerializeField] private Transform tr_level;
     [SerializeField] private Transform lastTilePosition;
-
 
     [Header("타일 생성 관련")]
     [SerializeField] private float scrollSpeed;
@@ -16,12 +18,14 @@ public class LevelBuilder : MonoBehaviour
     [SerializeField] private float generateInterval = 10;
     private float generateTimer = 0;
 
+    [Header("UI")]
+    [SerializeField] private TextMeshProUGUI text_score;
+
+    private int count = 0;
     private int lastHorizontalOffset;
     private int lastVerticalOffset;
 
     private Queue<Transform> tileQueue = new Queue<Transform>();
-
-    private int count = 0;
 
     private void Start()
     {
@@ -32,6 +36,9 @@ public class LevelBuilder : MonoBehaviour
     private void Update()
     {
         tr_level.Translate(Vector3.left * scrollSpeed * Time.deltaTime);
+
+        score = (int)(tr_level.position.x * -1);
+        text_score.text = $"Score : {score}";
 
         generateTimer += Time.deltaTime;
         if (generateTimer > generateInterval)
@@ -164,10 +171,10 @@ public class LevelBuilder : MonoBehaviour
                 int flatCount = Random.Range(2, 5);
                 for (int i = 0; i < flatCount; i++)
                 {
-                    // 10% 확률로 구멍 생성
-                    if (Random.value < 0.1f)
+                    // 15% 확률로 구멍 생성
+                    if (Random.value < 0.15f)
                     {
-                        int holeSize = Random.Range(4, 9);
+                        int holeSize = Random.Range(4, 8);
                         CreateHole(holeSize);
                         currentLength += holeSize;
                     }
