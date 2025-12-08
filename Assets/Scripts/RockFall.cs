@@ -33,6 +33,7 @@ public class RockFall : MonoBehaviour
 
         isFalling = true;
         rb.simulated = true;
+        rb.AddForce(Vector2.left);
     }
 
     private void Reset()

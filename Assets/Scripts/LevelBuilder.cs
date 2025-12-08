@@ -85,7 +85,7 @@ public class LevelBuilder : MonoBehaviour
 
     private void InitializeLevel()
     {
-        for (int i = 0; i < 15; i++)
+        for (int i = 0; i < 20; i++)
         {
             CreateTile(TileType.Flat_default);
         }
@@ -155,7 +155,7 @@ public class LevelBuilder : MonoBehaviour
                     // 20% 확률로 구멍 생성
                     if (Random.value < 0.15f)
                     {
-                        int holeSize = Random.Range(4, 8);
+                        int holeSize = Random.Range(4, 7);
                         CreateHole(holeSize);
                         currentLength += holeSize;
                     }
