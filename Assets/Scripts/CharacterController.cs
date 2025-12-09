@@ -8,12 +8,11 @@ public class CharacterController : MonoBehaviour
 
     private Rigidbody2D rb;
     private Animator animator;
-    public float minJumpForce = 10f; // 최소 점프력
-    public float maxJumpForce = 17f; // 최대 점프력
-    public float chargeSpeed = 10f; // 차징 속도
+    public float minJumpForce = 10f; // 최소 점프력 (키다운 시 초기 점프력)
+    public float maxJumpForce = 17f; // 최대 점프력 (홀드 시 도달 가능한 최대 상승 속도)
+    public float chargeSpeed = 10f; // 홀드 중 추가 상승 속도(초당 가산)
 
-    private float currentChargeTime = 0f;
-    private bool isCharging = false;
+    private bool isJumping = false; // 점프 중 추가 부스트 가능 상태
     private bool isGrounded = true;
     private float initialX;
 
@@ -29,28 +28,33 @@ public class CharacterController : MonoBehaviour
     {
         if (!isPlaying) return;
 
-        // 스페이스바를 누르고 있는 동안 차징
-        if (Input.GetKey(KeyCode.Space) && isGrounded && !isCharging)
+        // 스페이스바를 누를 때 즉시 점프 시작
+        if (Input.GetKeyDown(KeyCode.Space) && isGrounded)
         {
-            isCharging = true;
-            currentChargeTime = 0f;
-        }
-
-        if (Input.GetKey(KeyCode.Space) && isCharging && isGrounded)
-        {
-            currentChargeTime += Time.deltaTime * chargeSpeed;
-            currentChargeTime = Mathf.Min(currentChargeTime, 1f); // 최대 1로 제한
-        }
-
-        // 스페이스바를 뗄 때 점프
-        if (Input.GetKeyUp(KeyCode.Space) && isCharging && isGrounded)
-        {
-            float jumpPower = Mathf.Lerp(minJumpForce, maxJumpForce, currentChargeTime);
-            rb.velocity = new Vector2(rb.velocity.x, jumpPower);
+            isJumping = true;
             isGrounded = false;
-            isCharging = false;
-            currentChargeTime = 0f;
+            // 초기 점프력 적용
+            rb.velocity = new Vector2(rb.velocity.x, minJumpForce);
             animator.SetTrigger("JumpTrigger");
+        }
+
+        // 누르고 있는 동안 추가 부스트(최대치까지)
+        if (isJumping && Input.GetKey(KeyCode.Space))
+        {
+            float newVy = Mathf.Min(rb.velocity.y + chargeSpeed * Time.deltaTime, maxJumpForce);
+            rb.velocity = new Vector2(rb.velocity.x, newVy);
+        }
+
+        // 키를 떼면 추가 부스트만 종료
+        if (Input.GetKeyUp(KeyCode.Space))
+        {
+            isJumping = false;
+        }
+
+        // 상승이 멈췄다면 추가 부스트 종료
+        if (isJumping && rb.velocity.y <= 0f)
+        {
+            isJumping = false;
         }
 
         // X 위치 고정
@@ -66,6 +70,7 @@ public class CharacterController : MonoBehaviour
         if (collision.gameObject.CompareTag("Ground"))
         {
             isGrounded = true;
+            isJumping = false;
         }
 
         else if (collision.gameObject.CompareTag("Obstacle"))

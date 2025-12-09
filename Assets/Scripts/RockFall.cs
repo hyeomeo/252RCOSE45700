@@ -6,7 +6,8 @@ public class RockFall : MonoBehaviour
 {
     [SerializeField] private GameObject go_gameOverZone;
     [SerializeField] private float xOffset;
-    [SerializeField] private float horizontalImpulse = 5f;
+    [SerializeField] private float leftSpeed;
+    [SerializeField] private float fallSpeed;
 
     private Rigidbody2D rb;
 
@@ -18,11 +19,8 @@ public class RockFall : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
 
         initPosition = transform.position;
-        // 시작 시 물리 시뮬레이션 비활성화 (Fall에서 활성화)
-        if (rb != null)
-        {
-            rb.simulated = false;
-        }
+
+        rb.gravityScale = 0f;
     }
 
 
@@ -33,15 +31,11 @@ public class RockFall : MonoBehaviour
         transform.position = new Vector3(transform.position.x + randomOffset, transform.position.y, transform.position.z);
 
         isFalling = true;
-        rb.simulated = true;
-        // 왼쪽으로 즉각적인 수평 킥 (중력은 Y로 작용)
-        rb.AddForce(Vector2.left * horizontalImpulse, ForceMode2D.Impulse);
     }
 
     private void Reset()
     {
         isFalling = false;
-        rb.simulated = false;
         transform.position = initPosition;
     }
 
@@ -51,6 +45,15 @@ public class RockFall : MonoBehaviour
         {
             Reset();
         }
+    }
+
+    private void Update()
+    {
+        if (!isFalling) return;
+
+        // 8시 방향(왼쪽-아래)으로 커스텀 중력 적용 이동
+        Vector2 delta = new Vector2(-leftSpeed, -fallSpeed) * Time.deltaTime;
+        rb.MovePosition(rb.position + delta);
     }
 
 }
