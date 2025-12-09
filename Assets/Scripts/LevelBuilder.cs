@@ -7,6 +7,7 @@ using UnityEngine;
 public class LevelBuilder : MonoBehaviour
 {
     public int score = 0;
+    public bool isPlaying = false;
 
     [Header("레퍼런스")]
     [SerializeField] private Tile[] tiles;
@@ -36,6 +37,15 @@ public class LevelBuilder : MonoBehaviour
 
     private Queue<Transform> tileQueue = new Queue<Transform>();
 
+    private void Awake()
+    {
+        SessionManager.Instance.OnStartGame += OnStartGame;
+    }
+    private void OnDisable()
+    {
+        SessionManager.Instance.OnStartGame -= OnStartGame;
+    }
+
     private void Start()
     {
         initialYPos = lastTilePosition.position.y;
@@ -47,6 +57,8 @@ public class LevelBuilder : MonoBehaviour
 
     private void Update()
     {
+        if (!isPlaying) return;
+
         // 맵 타일 스크롤
         tr_level.Translate(Vector3.left * scrollSpeed * Time.deltaTime);
 
@@ -80,6 +92,11 @@ public class LevelBuilder : MonoBehaviour
             SetRandomRockFallInterval();
         }
 
+    }
+
+    private void OnStartGame()
+    {
+        isPlaying = true;
     }
 
     #region Generate Tile Pattern

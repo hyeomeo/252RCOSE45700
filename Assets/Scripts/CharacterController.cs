@@ -4,6 +4,8 @@ using UnityEngine;
 
 public class CharacterController : MonoBehaviour
 {
+    public bool isPlaying = false;
+
     private Rigidbody2D rb;
     private Animator animator;
     public float minJumpForce = 10f; // 최소 점프력
@@ -15,7 +17,16 @@ public class CharacterController : MonoBehaviour
     private bool isGrounded = true;
     private float initialX;
 
-    public GameObject go_gameover;
+    private void Awake()
+    {
+        rb.simulated = false;
+        SessionManager.Instance.OnStartGame += OnStartGame;
+    }
+
+    private void OnDisable()
+    {
+        SessionManager.Instance.OnStartGame -= OnStartGame;
+    }
 
     void Start()
     {
@@ -26,6 +37,8 @@ public class CharacterController : MonoBehaviour
 
     void Update()
     {
+        if (!isPlaying) return;
+
         // 스페이스바를 누르고 있는 동안 차징
         if (Input.GetKey(KeyCode.Space) && isGrounded && !isCharging)
         {
@@ -67,8 +80,13 @@ public class CharacterController : MonoBehaviour
 
         else if (collision.gameObject.CompareTag("Obstacle"))
         {
-            Debug.Log("GAME OVER!");
-            go_gameover.SetActive(true);
+            SessionManager.Instance.GameOver();
         }
+    }
+
+    private void OnStartGame()
+    {
+        isPlaying = true;
+        rb.simulated = true;
     }
 }
