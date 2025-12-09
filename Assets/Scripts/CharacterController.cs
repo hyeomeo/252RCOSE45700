@@ -17,22 +17,12 @@ public class CharacterController : MonoBehaviour
     private bool isGrounded = true;
     private float initialX;
 
-    private void Awake()
-    {
-        rb.simulated = false;
-        SessionManager.Instance.OnStartGame += OnStartGame;
-    }
-
-    private void OnDisable()
-    {
-        SessionManager.Instance.OnStartGame -= OnStartGame;
-    }
-
-    void Start()
+    void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         initialX = transform.position.x;
+        rb.simulated = false;
     }
 
     void Update()
@@ -84,7 +74,8 @@ public class CharacterController : MonoBehaviour
         }
     }
 
-    private void OnStartGame()
+
+    private void OnEnable()
     {
         isPlaying = true;
         rb.simulated = true;

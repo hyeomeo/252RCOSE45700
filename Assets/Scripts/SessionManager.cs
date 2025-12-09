@@ -1,7 +1,10 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 public class SessionManager : MonoBehaviour
 {
@@ -14,31 +17,46 @@ public class SessionManager : MonoBehaviour
         instance = this;
     }
 
-    public Action OnStartGame;
+    [SerializeField] private LevelBuilder levelBuilder;
+    public GameObject panel_main;
     public GameObject panel_gameover;
     public GameObject[] runtimeObjects;
+    public TextMeshProUGUI text_finalScore;
 
     private void Start()
     {
-        foreach (var runtimeObject in runtimeObjects)
-        {
-            runtimeObject.SetActive(false);
-        }
+        ToggleRuntimeObjects(false);
+        panel_gameover.SetActive(false);
+
+        panel_main.SetActive(true);
     }
 
     public void StartGame()
     {
-        foreach (var runtimeObject in runtimeObjects)
-        {
-            runtimeObject.SetActive(true);
-        }
+        panel_main.SetActive(false);
 
-        OnStartGame.Invoke();
+        ToggleRuntimeObjects(true);
     }
 
     public void GameOver()
     {
         Debug.Log("GAME OVER!");
+
+        ToggleRuntimeObjects(false);
+        text_finalScore.text = $"Your Score : {levelBuilder.score}";
         panel_gameover.SetActive(true);
+    }
+
+    public void RestartGame()
+    {
+        SceneManager.LoadScene(0);
+    }
+
+    private void ToggleRuntimeObjects(bool value)
+    {
+        foreach (var runtimeObject in runtimeObjects)
+        {
+            runtimeObject.SetActive(value);
+        }
     }
 }

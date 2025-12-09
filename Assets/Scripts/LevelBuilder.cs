@@ -37,14 +37,6 @@ public class LevelBuilder : MonoBehaviour
 
     private Queue<Transform> tileQueue = new Queue<Transform>();
 
-    private void Awake()
-    {
-        SessionManager.Instance.OnStartGame += OnStartGame;
-    }
-    private void OnDisable()
-    {
-        SessionManager.Instance.OnStartGame -= OnStartGame;
-    }
 
     private void Start()
     {
@@ -94,7 +86,7 @@ public class LevelBuilder : MonoBehaviour
 
     }
 
-    private void OnStartGame()
+    private void OnEnable()
     {
         isPlaying = true;
     }
