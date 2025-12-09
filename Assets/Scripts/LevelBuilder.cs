@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class LevelBuilder : MonoBehaviour
@@ -87,7 +88,7 @@ public class LevelBuilder : MonoBehaviour
     {
         for (int i = 0; i < 20; i++)
         {
-            CreateTile(TileType.Flat_default);
+            CreateTile(TileType.Flat_default, false);
         }
     }
 
@@ -287,7 +288,7 @@ public class LevelBuilder : MonoBehaviour
         }
     }
 
-    private Tile CreateTile(TileType tileType)
+    private Tile CreateTile(TileType tileType, bool willObstscled = true)
     {
         Tile tile = GetTile(tileType);
 
@@ -301,7 +302,7 @@ public class LevelBuilder : MonoBehaviour
         lastVerticalOffset = tile.height;
 
         // flat 타일일 경우 5% 확률로 랜덤하게 박스 장애물 생성
-        if (tileType == TileType.Flat_default)
+        if (willObstscled && tileType == TileType.Flat_default)
         {
             if (Random.Range(0f, 1f) < 0.05f)
             {

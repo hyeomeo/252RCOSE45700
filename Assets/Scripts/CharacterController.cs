@@ -65,8 +65,9 @@ public class CharacterController : MonoBehaviour
             isGrounded = true;
         }
 
-        else if (collision.gameObject.tag == "Obstacle")
+        else if (collision.gameObject.CompareTag("Obstacle"))
         {
+            Debug.Log("GAME OVER!");
             go_gameover.SetActive(true);
         }
     }
