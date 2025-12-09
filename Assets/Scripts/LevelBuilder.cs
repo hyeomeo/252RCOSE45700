@@ -96,6 +96,8 @@ public class LevelBuilder : MonoBehaviour
     {
         int seed = Random.Range(0, 2);
 
+        lastHorizontalOffset = 0;
+
         switch (seed)
         {
             case 0:
